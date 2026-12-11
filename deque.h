@@ -11,6 +11,8 @@ typedef struct {
 int is_empty(deque *d);
 void push_back(deque *d, int value);
 void push_front(deque *d, int value);
-void resize(deque *d);
+int pop_back(deque *d);
+int pop_front(deque *d);
+void clear(deque *d);
 
 #endif
