@@ -1,5 +1,114 @@
 #include <stdio.h>
+#include <string.h>
+#include "files.h"
+#include "sorting.h"
+#include "benchmark.h"
+#include <windows.h>
+
+static int sort_numbers(FILE *input, char *name, int line){
+    deque original = {0};
+    deque a = {0};
+    deque b = {0};
+    int ok = read_numbers(input, &original, line);
+    if (input != stdin && fclose(input) != 0){
+        ok = 0;
+    }
+    if (!ok || is_empty(&original)){
+        fprintf(stderr, "нужен непустой ряд целых чисел\n");
+        clear(&original);
+        return 0;
+    }
+    FILE *file = fopen(name, "w");
+    if (file == NULL){
+        perror(name);
+        clear(&original);
+        return 0;
+    }
+
+    printf("исходный ряд:\n");
+    print_numbers(stdout, &original);
+    fprintf(file, "Исходный ряд:\n");
+    print_numbers(file, &original);
+    copy(&original, &a);
+    copy(&original, &b);
+    bubble_sort(&a);
+    heapsort(&b);
+
+    printf("пузырек:\n");
+    print_numbers(stdout, &a);
+    fprintf(file, "Пузырек:\n");
+    print_numbers(file, &a);
+    printf("пирамидальная:\n");
+    print_numbers(stdout, &b);
+    fprintf(file, "Пирамидальная:\n");
+    print_numbers(file, &b);
+    ok = !ferror(file);
+    if (fclose(file) != 0){
+        ok = 0;
+    }
+    clear(&original);
+    clear(&a);
+    clear(&b);
+    if (!ok){
+        fprintf(stderr, "ошибка записи %s\n", name);
+        return 0;
+    }
+    printf("ряды записаны в %s\n", name);
+    return 1;
+}
+
+static void help(void){
+    printf("lab4 [--out файл]\n");
+    printf("lab4 --input файл [--out файл]\n");
+    printf("lab4 --file файл\n");
+    printf("lab4 --generate\n");
+    printf("lab4 --test [файл.csv]\n");
+}
 
 int main(int argc, char *argv[]){
-    return 0;
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+    if (argc == 2 && strcmp(argv[1], "--help") == 0){
+        help();
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "--file") == 0){
+        return !show_file(argv[2]);
+    }
+    if (argc == 2 && strcmp(argv[1], "--generate") == 0){
+        return !generate();
+    }
+    if ((argc == 2 || argc == 3) && strcmp(argv[1], "--test") == 0){
+        return !benchmark(argc == 3 ? argv[2] : "times.csv");
+    }
+
+    char *input_name = NULL;
+    char *output_name = "result.txt";
+    int output_given = 0;
+    for (int i = 1; i < argc; i++){
+        if (strcmp(argv[i], "--input") == 0 && i + 1 < argc && input_name == NULL){
+            input_name = argv[++i];
+        }
+        else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc && !output_given){
+            output_name = argv[++i];
+            output_given = 1;
+        }
+        else{
+            help();
+            return 1;
+        }
+    }
+    FILE *input = stdin;
+    if (input_name != NULL){
+        input = fopen(input_name, "r");
+        if (input == NULL){
+            perror(input_name);
+            return 1;
+        }
+    }
+    else{
+        printf("введите целые числа через пробел:\n");
+        fflush(stdout);
+    }
+    return !sort_numbers(input, output_name, input_name == NULL);
 }
