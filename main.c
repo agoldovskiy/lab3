@@ -61,7 +61,6 @@ static void help(void){
     printf("lab4 [--out файл]\n");
     printf("lab4 --input файл [--out файл]\n");
     printf("lab4 --file файл\n");
-    printf("lab4 --generate\n");
     printf("lab4 --test [файл.csv]\n");
 }
 
@@ -74,9 +73,6 @@ int main(int argc, char *argv[]){
     }
     if (argc == 3 && strcmp(argv[1], "--file") == 0){
         return !show_file(argv[2]);
-    }
-    if (argc == 2 && strcmp(argv[1], "--generate") == 0){
-        return !generate();
     }
     if ((argc == 2 || argc == 3) && strcmp(argv[1], "--test") == 0){
         return !benchmark(argc == 3 ? argv[2] : "times.csv");

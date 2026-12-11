@@ -1,69 +1,90 @@
 #include "files.h"
 #include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 
 int read_numbers(FILE *file, deque *d, int line){
-    int ch;
-    while ((ch = fgetc(file)) != EOF){
-        if (line && ch == '\n'){
-            break;
-        }
-        if (isspace((unsigned char)ch)){
-            continue;
-        }
-        char input[64];
-        int length = 0;
-        do{
-            if (length == (int)sizeof(input) - 1){
-                fprintf(stderr, "слишком длинное число\n");
-                return 0;
-            }
-            input[length++] = (char)ch;
-            ch = fgetc(file);
-        } while (ch != EOF && !isspace((unsigned char)ch));
-        input[length] = '\0';
+    char input[100];
+    char *text = NULL;
+    char *endptr;
+    long int value;
+    size_t length = 0;
 
-        char *endptr;
-        errno = 0;
-        long value = strtol(input, &endptr, 10);
-        if (errno == ERANGE || value < INT_MIN || value > INT_MAX){
-            fprintf(stderr, "число вне диапазона int\n");
+    while (fgets(input, sizeof(input), file) != NULL){
+        size_t part = strlen(input);
+        char *temp = realloc(text, length + part + 1);
+        if (temp == NULL){
+            fprintf(stderr, "не хватает памяти\n");
+            free(text);
             return 0;
         }
-        if (endptr == input || endptr != input + length){
-            fprintf(stderr, "нужно вводить целые числа через пробел\n");
-            return 0;
-        }
-        push_back(d, (int)value);
-        if (line && ch == '\n'){
+        text = temp;
+        memcpy(text + length, input, part + 1);
+        length += part;
+        if (line && strchr(input, '\n') != NULL){
             break;
         }
     }
     if (ferror(file)){
         fprintf(stderr, "ошибка чтения\n");
+        free(text);
         return 0;
     }
-    return 1;
+
+    char *current = text;
+    int result = 1;
+    while (current != NULL && *current != '\0'){
+        while (isspace((unsigned char)*current)){
+            current++;
+        }
+        if (*current == '\0'){
+            break;
+        }
+        errno = 0;
+        value = strtol(current, &endptr, 10);
+        if (errno == ERANGE || value < INT_MIN || value > INT_MAX){
+            fprintf(stderr, "число вне диапазона int\n");
+            result = 0;
+            break;
+        }
+        if (endptr == current || (*endptr != '\0' && !isspace((unsigned char)*endptr))){
+            fprintf(stderr, "нужно вводить целые числа через пробел\n");
+            result = 0;
+            break;
+        }
+        push_back(d, (int)value);
+        current = endptr;
+    }
+    free(text);
+    return result;
 }
 
 void print_numbers(FILE *file, deque *d){
-    int count = d->size;
-    for (int i = 0; i < count; i++){
+    deque temp = {0};
+    int first = 1;
+    while (!is_empty(d)){
         int value = pop_front(d);
-        push_back(d, value);
-        fprintf(file, i == 0 ? "%d" : " %d", value);
+        push_back(&temp, value);
+        fprintf(file, first ? "%d" : " %d", value);
+        first = 0;
+    }
+    while (!is_empty(&temp)){
+        push_back(d, pop_front(&temp));
     }
     fputc('\n', file);
 }
 
 void copy(deque *from, deque *to){
-    int count = from->size;
-    for (int i = 0; i < count; i++){
+    deque temp = {0};
+    while (!is_empty(from)){
         int value = pop_front(from);
-        push_back(from, value);
+        push_back(&temp, value);
         push_back(to, value);
+    }
+    while (!is_empty(&temp)){
+        push_back(from, pop_front(&temp));
     }
 }
 

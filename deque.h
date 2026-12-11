@@ -1,11 +1,11 @@
 #ifndef DEQUE_H
 #define DEQUE_H
 
+typedef struct node node;
+
 typedef struct {
-    int *data;
-    int capacity;
-    int size;
-    int head;
+    node *first;
+    node *last;
 } deque;
 
 int is_empty(deque *d);

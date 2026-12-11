@@ -1,85 +1,127 @@
 #include "sorting.h"
 
+static void move(deque *from, deque *to){
+    while (!is_empty(from)){
+        push_back(to, pop_front(from));
+    }
+}
+
 void bubble_sort(deque *d){
-    int count = d->size;
-    for (int end = count - 1; end > 0; end--){
-        int changes = 0;
+    int changes = 1;
+    deque temp = {0};
+    while (changes && !is_empty(d)){
+        changes = 0;
         int current = pop_front(d);
-        for (int i = 0; i < end; i++){
+        while (!is_empty(d)){
             int next = pop_front(d);
             if (current > next){
-                push_back(d, next);
+                push_back(&temp, next);
                 changes = 1;
             }
             else{
-                push_back(d, current);
+                push_back(&temp, current);
                 current = next;
             }
         }
-        push_back(d, current);
-        for (int i = end + 1; i < count; i++){
-            push_back(d, pop_front(d));
-        }
-        if (!changes){
-            break;
+        push_back(&temp, current);
+        move(&temp, d);
+    }
+}
+
+static void split(deque *d, deque *left, deque *right){
+    while (!is_empty(d)){
+        push_back(left, pop_front(d));
+        if (!is_empty(d)){
+            push_back(right, pop_front(d));
         }
     }
 }
 
-static int get(deque *d, int index){
-    for (int i = 0; i < index; i++){
-        push_back(d, pop_front(d));
+static void join(deque *d, deque *left, deque *right){
+    while (!is_empty(left) || !is_empty(right)){
+        if (!is_empty(left)){
+            push_back(d, pop_front(left));
+        }
+        if (!is_empty(right)){
+            push_back(d, pop_front(right));
+        }
     }
-    int value = pop_front(d);
-    push_front(d, value);
-    for (int i = 0; i < index; i++){
-        push_front(d, pop_back(d));
+}
+
+static void sift_down(deque *d){
+    if (is_empty(d)){
+        return;
     }
+    int root = pop_front(d);
+    deque left = {0};
+    deque right = {0};
+    split(d, &left, &right);
+    if (!is_empty(&left)){
+        deque *child = &left;
+        int value = pop_front(&left);
+        push_front(&left, value);
+        if (!is_empty(&right)){
+            int other = pop_front(&right);
+            push_front(&right, other);
+            if (other > value){
+                child = &right;
+                value = other;
+            }
+        }
+        if (value > root){
+            pop_front(child);
+            push_front(child, root);
+            root = value;
+            sift_down(child);
+        }
+    }
+    push_back(d, root);
+    join(d, &left, &right);
+}
+
+static void build(deque *d){
+    if (is_empty(d)){
+        return;
+    }
+    int root = pop_front(d);
+    deque left = {0};
+    deque right = {0};
+    split(d, &left, &right);
+    build(&left);
+    build(&right);
+    push_back(d, root);
+    join(d, &left, &right);
+    sift_down(d);
+}
+
+static int take_leaf(deque *d){
+    int root = pop_front(d);
+    if (is_empty(d)){
+        return root;
+    }
+    deque left = {0};
+    deque right = {0};
+    split(d, &left, &right);
+    int value = take_leaf(&left);
+    push_back(d, root);
+    join(d, &right, &left);
     return value;
 }
 
-static void set(deque *d, int index, int value){
-    for (int i = 0; i < index; i++){
-        push_back(d, pop_front(d));
-    }
-    pop_front(d);
-    push_front(d, value);
-    for (int i = 0; i < index; i++){
-        push_front(d, pop_back(d));
-    }
-}
-
-static void sift_down(deque *d, int count, int root){
-    int value = get(d, root);
-    while (root < count / 2){
-        int child = 2 * root + 1;
-        int next = get(d, child);
-        if (child + 1 < count){
-            int right = get(d, child + 1);
-            if (right > next){
-                child++;
-                next = right;
-            }
-        }
-        if (value >= next){
-            break;
-        }
-        set(d, root, next);
-        root = child;
-    }
-    set(d, root, value);
-}
-
 void heapsort(deque *d){
-    int count = d->size;
-    for (int i = count / 2 - 1; i >= 0; i--){
-        sift_down(d, count, i);
+    deque result = {0};
+    build(d);
+    while (!is_empty(d)){
+        int leaf = take_leaf(d);
+        if (is_empty(d)){
+            push_front(&result, leaf);
+        }
+        else{
+            int root = pop_front(d);
+            push_front(&result, root);
+            push_front(d, leaf);
+            sift_down(d);
+        }
     }
-    for (int end = count - 1; end > 0; end--){
-        int first = get(d, 0);
-        int last = get(d, end);
-        set(d, 0, last);
-        set(d, end, first);
-        sift_down(d, end, 0);
-    }
+    move(&result, d);
 }
