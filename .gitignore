@@ -1,3 +1,5 @@
 *.o
 *.exe
 result.txt
+*.csv
+*.xls

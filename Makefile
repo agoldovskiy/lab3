@@ -1,3 +1,5 @@
+.PHONY: clean
+
 lab4.exe: main.o deque.o sorting.o files.o benchmark.o
 	gcc main.o deque.o sorting.o files.o benchmark.o -o lab4.exe
 
@@ -16,7 +18,5 @@ files.o: files.c files.h deque.h
 benchmark.o: benchmark.c benchmark.h files.h sorting.h deque.h
 	gcc -c benchmark.c -o benchmark.o
 	
-.PHONY: clean
-
 clean:
 	del /Q /F main.o deque.o sorting.o files.o benchmark.o

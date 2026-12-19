@@ -54,13 +54,13 @@ int benchmark(char *name){
         first /= REPEATS;
         second /= REPEATS;
         fprintf(result, "%s;%.9f;%.9f\n", *label, first, second);
-        printf("%s: %.9f с, %.9f с\n", *label, first, second);
+        // printf("%s: %.9f с, %.9f с\n", *label, first, second);
         fflush(stdout);
     }
     if (fclose(result) != 0){
         perror(name);
         return 0;
     }
-    printf("результаты записаны в %s\n", name);
+    // printf("результаты записаны в %s\n", name);
     return 1;
 }

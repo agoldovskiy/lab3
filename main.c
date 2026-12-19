@@ -7,8 +7,8 @@
 
 int sort_numbers(FILE *input, char *name, int line){
     deque original = {0};
-    deque a = {0};
-    deque b = {0};
+    deque dq_sorted1 = {0};
+    deque dq_sorted2 = {0};
     int ok = read_numbers(input, &original, line);
     if (input != stdin && fclose(input) != 0){
         ok = 0;
@@ -27,28 +27,28 @@ int sort_numbers(FILE *input, char *name, int line){
 
     printf("исходный ряд:\n");
     print_numbers(stdout, &original);
-    fprintf(file, "Исходный ряд:\n");
+    fprintf(file, "исходный ряд:\n");
     print_numbers(file, &original);
-    copy(&original, &a);
-    copy(&original, &b);
-    bubble_sort(&a);
-    heapsort(&b);
+    copy(&original, &dq_sorted1);
+    copy(&original, &dq_sorted2);
+    bubble_sort(&dq_sorted1);
+    heapsort(&dq_sorted2);
 
     printf("пузырек:\n");
-    print_numbers(stdout, &a);
-    fprintf(file, "Пузырек:\n");
-    print_numbers(file, &a);
+    print_numbers(stdout, &dq_sorted1);
+    fprintf(file, "пузырек:\n");
+    print_numbers(file, &dq_sorted1);
     printf("пирамидальная:\n");
-    print_numbers(stdout, &b);
-    fprintf(file, "Пирамидальная:\n");
-    print_numbers(file, &b);
+    print_numbers(stdout, &dq_sorted2);
+    fprintf(file, "пирамидальная:\n");
+    print_numbers(file, &dq_sorted2);
     ok = !ferror(file);
     if (fclose(file) != 0){
         ok = 0;
     }
     clear(&original);
-    clear(&a);
-    clear(&b);
+    clear(&dq_sorted1);
+    clear(&dq_sorted2);
     if (!ok){
         fprintf(stderr, "ошибка записи %s\n", name);
         return 0;
@@ -75,6 +75,7 @@ int main(int argc, char *argv[]){
         return !show_file(argv[2]);
     }
     if ((argc == 2 || argc == 3) && strcmp(argv[1], "--test") == 0){
+        printf("результаты будут записаны в times.csv");
         return !benchmark(argc == 3 ? argv[2] : "times.csv");
     }
 
@@ -104,7 +105,6 @@ int main(int argc, char *argv[]){
     }
     else{
         printf("введите целые числа через пробел:\n");
-        fflush(stdout);
     }
     sort_numbers(input, output_name, input_name == NULL);
     return 0;
