@@ -6,7 +6,7 @@
 
 #define REPEATS 10
 
-static const char *names[] = {"100", "250", "500", "750", "1000", "1500", "2000", "3000", NULL};
+static char *names[] = {"100", "250", "500", "750", "1000", "1500", "2000", "3000", NULL};
 
 int benchmark(char *name){
     setlocale(LC_NUMERIC, "Russian");
@@ -16,7 +16,7 @@ int benchmark(char *name){
         return 0;
     }
     fprintf(result, "data;bubble;heap\n");
-    for (const char **label = names; *label != NULL; label++){
+    for (char **label = names; *label != NULL; label++){
         char input[64];
         snprintf(input, sizeof(input), "data/%s.txt", *label);
         FILE *file = fopen(input, "r");

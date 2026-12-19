@@ -5,7 +5,7 @@
 #include "benchmark.h"
 #include <windows.h>
 
-static int sort_numbers(FILE *input, char *name, int line){
+int sort_numbers(FILE *input, char *name, int line){
     deque original = {0};
     deque a = {0};
     deque b = {0};
@@ -57,7 +57,7 @@ static int sort_numbers(FILE *input, char *name, int line){
     return 1;
 }
 
-static void help(void){
+void help(){
     printf("lab4 [--out файл]\n");
     printf("lab4 --input файл [--out файл]\n");
     printf("lab4 --file файл\n");
@@ -106,5 +106,6 @@ int main(int argc, char *argv[]){
         printf("введите целые числа через пробел:\n");
         fflush(stdout);
     }
-    return !sort_numbers(input, output_name, input_name == NULL);
+    sort_numbers(input, output_name, input_name == NULL);
+    return 0;
 }
