@@ -28,115 +28,63 @@ void bubble_sort(deque *dq){
     }
 }
 
-void level(deque *source, deque *parents, deque *result){
-    if (is_empty(parents)){
-        return;
+int level(deque *source, deque *work, deque *result){
+    if (is_empty(work)){
+        return 0;
     }
-    int parent = pop_back(parents);
-    level(source, parents, result);
-    push_back(result, parent);
+    int parent = pop_back(work);
+    int changes = level(source, work, result);
     if (!is_empty(source)){
-        push_back(parents, pop_front(source));
-    }
-    if (!is_empty(source)){
-        push_back(parents, pop_front(source));
-    }
-}
-
-void split(deque *dq, deque *left, deque *right, deque *a, deque *b){
-    if (!is_empty(dq)){
-        push_back(a, pop_front(dq));
-    }
-    if (!is_empty(dq)){
-        push_back(b, pop_front(dq));
-    }
-    while (!is_empty(a) || !is_empty(b)){
-        level(dq, a, left);
-        level(dq, b, right);
-    }
-}
-
-void join(deque *dq, deque *left, deque *right, deque *a, deque *b){
-    if (!is_empty(left)){
-        push_back(a, pop_front(left));
-    }
-    if (!is_empty(right)){
-        push_back(b, pop_front(right));
-    }
-    while (!is_empty(a) || !is_empty(b)){
-        level(left, a, dq);
-        level(right, b, dq);
-    }
-}
-
-void process(deque *dq, deque *child, deque *saved, deque *a, deque *b, int full);
-
-void sift_down(deque *dq, deque *left, deque *right, deque *a, deque *b){
-    if (is_empty(dq)){
-        return;
-    }
-    int root = pop_front(dq);
-    split(dq, left, right, a, b);
-    if (!is_empty(left)){
-        deque *child = left;
-        deque *saved = right;
-        int value = pop_front(left);
-        push_front(left, value);
-        if (!is_empty(right)){
-            int other = pop_front(right);
-            push_front(right, other);
-            if (other > value){
-                child = right;
-                saved = left;
-                value = other;
+        int left = pop_front(source);
+        if (!is_empty(source)){
+            int right = pop_front(source);
+            if (right > left){
+                if (right > parent){
+                    int temp = parent;
+                    parent = right;
+                    right = temp;
+                    changes = 1;
+                }
             }
-        }
-        if (value > root){
-            pop_front(child);
-            push_front(child, root);
-            root = value;
-            process(dq, child, saved, a, b, 0);
-        }
-    }
-    push_back(dq, root);
-    join(dq, left, right, a, b);
-}
-
-void build(deque *dq, deque *left, deque *right, deque *a, deque *b){
-    if (is_empty(dq)){
-        return;
-    }
-    int root = pop_front(dq);
-    split(dq, left, right, a, b);
-    process(dq, left, right, a, b, 1);
-    process(dq, right, left, a, b, 1);
-    push_back(dq, root);
-    join(dq, left, right, a, b);
-    sift_down(dq, left, right, a, b);
-}
-
-void process(deque *dq, deque *child, deque *saved, deque *a, deque *b, int full){
-    if (is_empty(child)){
-        return;
-    }
-    if (!is_empty(saved)){
-        int value = pop_front(saved);
-        process(dq, child, saved, a, b, full);
-        push_front(saved, value);
-    }
-    else{
-        move(child, dq);
-        if (full){
-            build(dq, child, saved, a, b);
+            else if (left > parent){
+                int temp = parent;
+                parent = left;
+                left = temp;
+                changes = 1;
+            }
+            push_back(work, left);
+            push_back(work, right);
         }
         else{
-            sift_down(dq, child, saved, a, b);
+            if (left > parent){
+                int temp = parent;
+                parent = left;
+                left = temp;
+                changes = 1;
+            }
+            push_back(work, left);
         }
-        move(dq, child);
     }
+    push_back(result, parent);
+    return changes;
 }
 
-void sort_heap(deque *dq, deque *left, deque *right, deque *a, deque *b){
+int sift_down(deque *dq, deque *work, deque *result){
+    if (is_empty(dq)){
+        return 0;
+    }
+    int changes = 0;
+    push_back(work, pop_front(dq));
+    while (!is_empty(work)){
+        if (level(dq, work, result)){
+            changes = 1;
+        }
+    }
+    move(result, dq);
+    return changes;
+}
+
+void sort_heap(deque *dq, deque *work, deque *result){
     if (is_empty(dq)){
         return;
     }
@@ -147,16 +95,17 @@ void sort_heap(deque *dq, deque *left, deque *right, deque *a, deque *b){
     }
     int root = pop_front(dq);
     push_front(dq, last);
-    sift_down(dq, left, right, a, b);
-    sort_heap(dq, left, right, a, b);
+    sift_down(dq, work, result);
+    sort_heap(dq, work, result);
     push_back(dq, root);
 }
 
 void heapsort(deque *dq){
-    deque left = {0};
-    deque right = {0};
-    deque a = {0};
-    deque b = {0};
-    build(dq, &left, &right, &a, &b);
-    sort_heap(dq, &left, &right, &a, &b);
+    deque work = {0};
+    deque result = {0};
+    int changes = 1;
+    while (changes){
+        changes = sift_down(dq, &work, &result);
+    }
+    sort_heap(dq, &work, &result);
 }
