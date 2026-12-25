@@ -68,7 +68,7 @@ int pop_front(deque *d){
 
 int pop_back(deque *d){
     if (is_empty(d)){
-        fprintf(stderr, "дек пуст\n");
+        // fprintf(stderr, "дек пуст\n");
         // exit(EXIT_FAILURE);
     }
     node *last = d->last;

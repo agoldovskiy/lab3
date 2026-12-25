@@ -8,7 +8,7 @@
 
 #define REPEATS 10
 
-static char *names[] = {"100", "250", "500", "750", "1000", "1500", "2000", "3000", NULL};
+char *names[] = {"10", "20", "50", "100", "250", "500", "750", "1000", "1500", "2000", "3000", NULL};
 
 int benchmark(char *name){
     setlocale(LC_NUMERIC, "Russian");
@@ -64,7 +64,7 @@ int benchmark(char *name){
         clear(&original);
         first /= REPEATS;
         second /= REPEATS;
-        fprintf(result, "%s;%.9f;%.9f\n", *label, first, second);
+        fprintf(result, "%s;%.9f;%.9f\n", *label, first*1000, second*1000);
         // printf("%s: %.9f с, %.9f с\n", *label, first, second);
         fflush(stdout);
     }
