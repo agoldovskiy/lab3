@@ -3,6 +3,8 @@
 #include "sorting.h"
 #include <time.h>
 #include <locale.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define REPEATS 10
 
@@ -17,11 +19,18 @@ int benchmark(char *name){
     }
     fprintf(result, "data;bubble;heap\n");
     for (char **label = names; *label != NULL; label++){
-        char input[64];
-        snprintf(input, sizeof(input), "data/%s.txt", *label);
+        size_t length = strlen(*label) + 10;
+        char *input = malloc(length);
+        if (input == NULL){
+            fprintf(stderr, "не хватает памяти\n");
+            fclose(result);
+            return 0;
+        }
+        snprintf(input, length, "data/%s.txt", *label);
         FILE *file = fopen(input, "r");
         if (file == NULL){
             perror(input);
+            free(input);
             fclose(result);
             return 0;
         }
@@ -30,10 +39,12 @@ int benchmark(char *name){
         fclose(file);
         if (!ok || is_empty(&original)){
             fprintf(stderr, "некорректные данные в %s\n", input);
+            free(input);
             clear(&original);
             fclose(result);
             return 0;
         }
+        free(input);
         double first = 0;
         double second = 0;
         for (int run = 0; run < REPEATS; run++){

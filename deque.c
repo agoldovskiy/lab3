@@ -14,10 +14,10 @@ int is_empty(deque *d){
 
 void push_back(deque *d, int value){
     node *last = malloc(sizeof(node));
-    if (last == NULL){
+    /*if (last == NULL){
         fprintf(stderr, "не хватает памяти\n");
         exit(EXIT_FAILURE);
-    }
+    }*/
     last->value = value;
     last->next = NULL;
     last->prev = d->last;
@@ -32,10 +32,10 @@ void push_back(deque *d, int value){
 
 void push_front(deque *d, int value){
     node *first = malloc(sizeof(node));
-    if (first == NULL){
+    /*if (first == NULL){
         fprintf(stderr, "не хватает памяти\n");
         exit(EXIT_FAILURE);
-    }
+    }*/
     first->value = value;
     first->prev = NULL;
     first->next = d->first;
@@ -51,7 +51,7 @@ void push_front(deque *d, int value){
 int pop_front(deque *d){
     if (is_empty(d)){
         fprintf(stderr, "дек пуст\n");
-        exit(EXIT_FAILURE);
+        // exit(EXIT_FAILURE);
     }
     node *first = d->first;
     int value = first->value;
@@ -69,7 +69,7 @@ int pop_front(deque *d){
 int pop_back(deque *d){
     if (is_empty(d)){
         fprintf(stderr, "дек пуст\n");
-        exit(EXIT_FAILURE);
+        // exit(EXIT_FAILURE);
     }
     node *last = d->last;
     int value = last->value;

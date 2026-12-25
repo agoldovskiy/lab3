@@ -75,7 +75,7 @@ int main(int argc, char *argv[]){
         return !show_file(argv[2]);
     }
     if ((argc == 2 || argc == 3) && strcmp(argv[1], "--test") == 0){
-        printf("результаты будут записаны в times.csv");
+        printf("результаты будут записаны в times.csv\n");
         return !benchmark(argc == 3 ? argv[2] : "times.csv");
     }
 

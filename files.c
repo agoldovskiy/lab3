@@ -6,17 +6,23 @@
 #include <limits.h>
 
 int read_numbers(FILE *file, deque *d, int line){
-    char input[100];
+    int size = 100;
+    char *input = malloc(size);
     char *text = NULL;
     char *endptr;
     long int value;
     size_t length = 0;
 
-    while (fgets(input, sizeof(input), file) != NULL){
+    if (input == NULL){
+        fprintf(stderr, "не хватает памяти\n");
+        return 0;
+    }
+    while (fgets(input, size, file) != NULL){
         size_t part = strlen(input);
         char *temp = realloc(text, length + part + 1);
         if (temp == NULL){
             fprintf(stderr, "не хватает памяти\n");
+            free(input);
             free(text);
             return 0;
         }
@@ -27,6 +33,7 @@ int read_numbers(FILE *file, deque *d, int line){
             break;
         }
     }
+    free(input);
     if (ferror(file)){
         fprintf(stderr, "ошибка чтения\n");
         free(text);
@@ -94,10 +101,17 @@ int show_file(char *name){
         perror(name);
         return 0;
     }
-    char input[1024];
-    while (fgets(input, sizeof(input), file) != NULL){
+    int size = 1024;
+    char *input = malloc(size);
+    if (input == NULL){
+        fprintf(stderr, "не хватает памяти\n");
+        fclose(file);
+        return 0;
+    }
+    while (fgets(input, size, file) != NULL){
         fputs(input, stdout);
     }
+    free(input);
     int result = !ferror(file) && !ferror(stdout);
     if (fclose(file) != 0){
         result = 0;
