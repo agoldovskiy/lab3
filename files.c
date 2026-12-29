@@ -5,6 +5,11 @@
 #include <errno.h>
 #include <limits.h>
 
+int is_txt(char *name){
+    char *dot = strrchr(name, '.');
+    return dot != NULL && strcmp(dot, ".txt") == 0;
+}
+
 int read_numbers(FILE *file, deque *d, int line){
     int size = 100;
     char *input = malloc(size);
@@ -97,6 +102,10 @@ void copy(deque *from, deque *to){
 }
 
 int show_file(char *name){
+    if (!is_txt(name)){
+        fprintf(stderr, "для просмотра разрешены только файлы .txt\n");
+        return 0;
+    }
     FILE *file = fopen(name, "r");
     if (file == NULL){
         perror(name);
