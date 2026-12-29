@@ -12,9 +12,9 @@ typedef struct deque {
     node *last;
 } deque;
 
-int is_empty(deque *dq);//
+int is_empty(deque*);//
 void push_back(deque *dq, int value);
-void push_front(deque *dq, int value);
+void push_front(deque*, int value);
 int pop_back(deque *dq);
 int pop_front(deque *dq);
 void clear(deque *dq);//
