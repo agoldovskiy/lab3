@@ -42,7 +42,8 @@ int read_numbers(FILE *file, deque *d, int line){
 
     char *current = text;
     int result = 1;
-    while (current != NULL && *current != '\0'){
+    // while (current != NULL && *current != '\0'){
+    while (current && *current){
         while (isspace((unsigned char)*current)){
             current++;
         }

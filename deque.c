@@ -2,11 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct node {
-    int value;
-    node *prev;
-    node *next;
-};
 
 int is_empty(deque *d){
     return d == NULL || d->first == NULL;

@@ -18,6 +18,11 @@ int sort_numbers(FILE *input, char *name, int line){
         clear(&original);
         return 0;
     }
+    if (!is_txt(name)){
+        fprintf(stderr, "выходной файл должен иметь расширение .txt\n");
+        clear(&original);
+        return 0;
+    }
     FILE *file = fopen(name, "w");
     if (file == NULL){
         perror(name);
@@ -84,6 +89,7 @@ int main(int argc, char *argv[]){
     int output_given = 0;
     for (int i = 1; i < argc; i++){
         if (strcmp(argv[i], "--input") == 0 && i + 1 < argc && input_name == NULL){
+
             input_name = argv[++i];
         }
         else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc && !output_given){
@@ -97,6 +103,10 @@ int main(int argc, char *argv[]){
     }
     FILE *input = stdin;
     if (input_name != NULL){
+        if (!is_txt(input_name)){
+            fprintf(stderr, "входной файл должен иметь расширение .txt\n");
+            return 1;
+        }
         input = fopen(input_name, "r");
         if (input == NULL){
             perror(input_name);

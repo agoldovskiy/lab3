@@ -1,9 +1,13 @@
 #ifndef DEQUE_H
 #define DEQUE_H
 
-typedef struct node node;//no
+typedef struct node {
+    int value;
+    struct node *prev;
+    struct node *next;
+} node;
 
-typedef struct {
+typedef struct deque {
     node *first;
     node *last;
 } deque;
